@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Instagram, Mail, MapPin, Minus, Plus, Radio, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Instagram, Mail, MapPin, Minus, Plus, Radio, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
 import LiveStudio from "./components/LiveStudio";
+import BooksSection from "./components/BooksSection";
 import PhoneCameraSender from "./components/PhoneCameraSender";
 import type { FeaturedMerchItem } from "./types/merch";
 
@@ -76,6 +77,7 @@ const DESIGNS: Design[] = [
 
 const YOUTUBE = "https://youtube.com/@Donaza-khem";
 const INSTAGRAM = "https://instagram.com/aza_khem2026";
+const GUMROAD = "https://donazakhem.gumroad.com";
 const CART_STORAGE_KEY = "aza_aura_cart";
 
 type CartValue = { productId: string; name: string; price: number; size: string; color: string; qty: number };
@@ -264,6 +266,7 @@ export default function App() {
           <nav className="order-3 flex w-full flex-wrap gap-5 text-sm font-semibold sm:order-2 sm:w-auto sm:flex-1 sm:justify-center" aria-label="Main">
             <button type="button" onClick={() => scrollToSection("live-studio", true)} className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--gold)] hover:text-[var(--gold-2)]"><Radio size={14} /> Live Studio</button>
             <button type="button" onClick={() => scrollToSection("shop")} className="cursor-pointer hover:text-[var(--gold)]">Shop</button>
+            <button type="button" onClick={() => scrollToSection("books")} className="cursor-pointer hover:text-[var(--gold)]">Books</button>
             <button type="button" onClick={() => scrollToSection("collections")} className="cursor-pointer hover:text-[var(--gold)]">Collections</button>
             <button type="button" onClick={() => scrollToSection("about")} className="cursor-pointer hover:text-[var(--gold)]">About</button>
             <button type="button" onClick={() => scrollToSection("contact")} className="cursor-pointer hover:text-[var(--gold)]">Contact</button>
@@ -409,6 +412,9 @@ export default function App() {
           </div>
         </section>
 
+        {/* BOOKS — THE AURA TRILOGY */}
+        <BooksSection />
+
         {/* COLLECTIONS */}
         <section id="collections" className="border-y border-[var(--line)] bg-[#0d0a08]">
           <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
@@ -448,7 +454,7 @@ export default function App() {
       {/* FOOTER */}
       <footer id="contact" className="border-t border-[var(--line)]">
         <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_.8fr] lg:px-8">
-          <div><div className="display text-3xl font-black">AZA <span className="gold-text">AURA</span></div><p className="mt-3 max-w-md leading-relaxed text-[var(--muted)]">Feel the Aura. Cape Town to the World. Official merch by Don Aza-Khem.</p><div className="mt-5 flex flex-wrap gap-3"><a href={YOUTUBE} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Youtube size={17} /> YouTube · @Donaza-khem</a><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={17} /> Instagram · @aza_khem2026</a></div></div>
+          <div><div className="display text-3xl font-black">AZA <span className="gold-text">AURA</span></div><p className="mt-3 max-w-md leading-relaxed text-[var(--muted)]">Feel the Aura. Cape Town to the World. Official merch and books by Don Aza-Khem.</p><div className="mt-5 flex flex-wrap gap-3"><a href={YOUTUBE} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Youtube size={17} /> YouTube · @Donaza-khem</a><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={17} /> Instagram · @aza_khem2026</a><a href={GUMROAD} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><BookOpen size={17} /> Books · Gumroad</a></div></div>
           <div><h2 className="font-bold">Contact</h2><p className="mt-3 flex items-start gap-2 text-[var(--muted)]"><MapPin size={18} className="mt-0.5 shrink-0" /> Cape Town, South Africa</p><p className="mt-3 flex items-center gap-2 text-[var(--muted)]"><Mail size={18} /> hello@azaaura.co.za</p><p className="mt-4 text-sm text-[var(--muted)]">For orders and size help, DM @aza_khem2026 on Instagram.</p><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-full bg-[var(--gold)] px-5 py-2.5 text-sm font-bold text-black">DM to Order</a></div>
         </div>
         <div className="border-t border-[var(--line)] px-4 py-4 text-center text-xs text-[var(--muted)]">© {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.</div>
