@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #080604;
+  --surface: #14100c;
+  --surface-2: #1d1813;
+  --line: #2c251b;
+  --gold: #e3b959;
+  --gold-2: #f4d67f;
+  --cream: #f6edda;
+  --muted: #aaa092;
+  --safe-area-inset-top: 0px;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--cream); font-family: 'Space Grotesk', system-ui, sans-serif; }
+h1, h2, h3, .display { font-family: 'Archivo', system-ui, sans-serif; letter-spacing: -0.02em; }
+button, input, a { font: inherit; }
+a { color: inherit; }
+::selection { background: var(--gold); color: #111; }
+.gold-text {
+  background: linear-gradient(100deg, #fff2c5 0%, var(--gold-2) 28%, #b8862d 56%, #ffeaa5 82%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.aura-glow { box-shadow: 0 0 0 1px rgba(227,185,89,.22), 0 28px 80px rgba(227,185,89,.13); }
+.card-hover { transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+.card-hover:hover { transform: translateY(-4px); border-color: rgba(227,185,89,.55); background: #191410; }
+.size-btn[aria-pressed="true"], .color-btn[aria-pressed="true"] { border-color: var(--gold); color: #111; background: var(--gold); }
+.no-scrollbar::-webkit-scrollbar { display: none; }

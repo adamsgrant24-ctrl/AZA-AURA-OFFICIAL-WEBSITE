@@ -1,0 +1,6 @@
+{
+  "name": "AZA AURA — Official Merch",
+  "description": "Feel the Aura. Cape Town to the World. Official streetwear and merch by Don Aza-Khem.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
