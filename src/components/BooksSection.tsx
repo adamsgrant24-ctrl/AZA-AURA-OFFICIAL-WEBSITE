@@ -138,7 +138,7 @@ export default function BooksSection() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]"
                 >
-                  Get the Full Trilogy <ArrowUpRight size={18} />
+                  Buy the Full Trilogy <ArrowUpRight size={18} />
                 </a>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function BooksSection() {
                   rel="noopener noreferrer"
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3 text-sm font-bold text-black hover:bg-[var(--gold-2)]"
                 >
-                  Get on Gumroad <ArrowUpRight size={17} />
+                  Buy on Gumroad <ArrowUpRight size={17} />
                 </a>
               </div>
             </article>

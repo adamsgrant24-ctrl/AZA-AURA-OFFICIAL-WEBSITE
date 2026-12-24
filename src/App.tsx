@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Instagram, Mail, MapPin, Minus, Plus, Radio, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
-import LiveStudio from "./components/LiveStudio";
+import { BookOpen, Instagram, Mail, MapPin, Minus, Plus, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
 import BooksSection from "./components/BooksSection";
-import PhoneCameraSender from "./components/PhoneCameraSender";
-import type { FeaturedMerchItem } from "./types/merch";
 
 const goldFireHoodieUrl = "/assets/aistudio/2feea529e5a14512-image_20261216_013254_bf42f1ed.webp";
 const auraSilhouetteTeeUrl = "/assets/aistudio/1530f588a9d3b534-image_20261216_013254_1_db31eafb.webp";
@@ -114,15 +111,6 @@ function rand(n: number) {
 }
 
 export default function App() {
-  const phoneCamParam = useMemo(() => {
-    try {
-      const val = new URLSearchParams(window.location.search).get("phonecam");
-      return val !== null ? val.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) : null;
-    } catch {
-      return null;
-    }
-  }, []);
-
   const [cart, setCart] = useState<CartRecord[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -135,12 +123,8 @@ export default function App() {
     Object.fromEntries(DESIGNS.map((d) => [d.id, { option: 0, size: "M" }]))
   );
   const [filter, setFilter] = useState("All");
-  const [studioFocusTick, setStudioFocusTick] = useState(0);
 
-  function scrollToSection(id: string, highlightStudio = false) {
-    if (highlightStudio) {
-      setStudioFocusTick((t) => t + 1);
-    }
+  function scrollToSection(id: string) {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -230,29 +214,6 @@ export default function App() {
   }
 
   const visible = filter === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.collection === filter);
-  const featuredMerch = useMemo<FeaturedMerchItem[]>(
-    () => [
-      ...DESIGNS.map((d) => ({
-        id: d.id,
-        name: d.name,
-        price: d.options[0]?.price ?? 449,
-        image: d.image,
-        tag: d.tag,
-      })),
-      ...PRODUCTS.map((p) => ({
-        id: p.id,
-        name: p.name,
-        price: p.price,
-        image: p.image,
-        tag: p.tag,
-      })),
-    ],
-    []
-  );
-
-  if (phoneCamParam !== null) {
-    return <PhoneCameraSender initialCode={phoneCamParam} />;
-  }
 
   return (
     <div data-safe-area-inset-root style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "var(--bg)" }} className="overflow-x-clip text-[var(--cream)]">
@@ -264,7 +225,6 @@ export default function App() {
             <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
           </button>
           <nav className="order-3 flex w-full flex-wrap gap-5 text-sm font-semibold sm:order-2 sm:w-auto sm:flex-1 sm:justify-center" aria-label="Main">
-            <button type="button" onClick={() => scrollToSection("live-studio", true)} className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--gold)] hover:text-[var(--gold-2)]"><Radio size={14} /> Live Studio</button>
             <button type="button" onClick={() => scrollToSection("shop")} className="cursor-pointer hover:text-[var(--gold)]">Shop</button>
             <button type="button" onClick={() => scrollToSection("books")} className="cursor-pointer hover:text-[var(--gold)]">Books</button>
             <button type="button" onClick={() => scrollToSection("collections")} className="cursor-pointer hover:text-[var(--gold)]">Collections</button>
@@ -298,26 +258,18 @@ export default function App() {
               <p className="mt-3 text-base font-semibold tracking-wide text-white/90 sm:text-xl">Cape Town to the World</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={() => scrollToSection("new-designs")} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]">
-                  Shop Now <ArrowRight size={18} />
+                  <ShoppingBag size={18} /> Buy Now
                 </button>
-                <button type="button" onClick={() => scrollToSection("live-studio", true)} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--gold)]/70 bg-black/60 px-6 py-3 font-bold text-white backdrop-blur hover:bg-[#1e1810]">
-                  <Radio size={18} className="text-[var(--gold)]" /> Go Live
+                <button type="button" onClick={() => scrollToSection("books")} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--gold)] bg-black/70 px-6 py-3 font-bold text-[var(--gold)] backdrop-blur hover:bg-[#1e1810]">
+                  <BookOpen size={18} /> Buy Books
                 </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* LIVE STREAMING CAMERA STUDIO */}
-        <LiveStudio
-          merchItems={featuredMerch}
-          youtubeChannelUrl={YOUTUBE}
-          instagramProfileUrl={INSTAGRAM}
-          focusTick={studioFocusTick}
-        />
-
         {/* FEEL THE AURA — NEW DESIGNS */}
-        <section id="new-designs" className="border-b border-[var(--line)] bg-[#0d0a08]">
+        <section id="new-designs" className="scroll-mt-24 border-b border-[var(--line)] bg-[#0d0a08]">
           <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
