@@ -77,20 +77,22 @@ export default function BooksSection() {
   return (
     <section
       id="books"
-      className="scroll-mt-24 border-y border-[var(--line)] bg-[#0b0907]"
+      aria-labelledby="books-heading"
+      className="scroll-mt-24 border-y-2 border-[var(--gold)]/35 bg-gradient-to-b from-[#130f1a] via-[#0b0910] to-[#0a100c]"
     >
-      <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
-              <BookOpen size={14} /> Books by Don Aza-Khem
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/45 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
+              <BookOpen size={14} /> Books · Digital Library
             </p>
-            <h2 className="display text-[clamp(2.1rem,5.5vw,3.8rem)] font-black leading-[0.95]">
+            <h2 id="books-heading" className="display text-[clamp(2.1rem,5.5vw,3.8rem)] font-black leading-[0.95]">
               THE <span className="gold-text">AURA TRILOGY</span>
             </h2>
             <p className="mt-3 max-w-2xl text-[var(--muted)]">
               Feel it. Rooms feel it. Carry it. Presence, discipline, faith and
-              legacy — Cape Town to the world. Instant PDF downloads on Gumroad.
+              legacy — Cape Town to the world. Sold separately from clothing as
+              instant PDF downloads on Gumroad.
             </p>
           </div>
           <a
@@ -175,7 +177,8 @@ export default function BooksSection() {
           {BOOKS.map((book) => (
             <article
               key={book.id}
-              className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]"
+              id={book.id}
+              className="card-hover flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]"
             >
               <div className="flex items-center justify-between gap-2 border-b border-[var(--line)]/70 bg-black px-4 py-3">
                 <span

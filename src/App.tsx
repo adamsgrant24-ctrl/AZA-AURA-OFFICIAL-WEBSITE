@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Calendar, Check, Copy, Instagram, Landmark, Mail, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, BookOpen, Calendar, Check, ChevronDown, Copy, Instagram, Landmark, Mail, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
 import BooksSection from "./components/BooksSection";
 import GarmentImage, { type GarmentMode, type Point2D } from "./components/GarmentImage";
 
@@ -302,7 +302,36 @@ function rand(n: number) {
   return `R${n.toLocaleString("en-ZA")}`;
 }
 
+type PageId = "home" | "designs" | "shop" | "collections" | "info" | "books" | "event" | "about" | "contact";
+type DropdownId = "shop" | "books" | "more" | null;
+
+const VALID_PAGES: PageId[] = ["home", "designs", "shop", "collections", "info", "books", "event", "about", "contact"];
+
+function readPageFromHash(): PageId {
+  if (typeof window === "undefined") return "home";
+  const raw = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+  return (VALID_PAGES as string[]).includes(raw) ? (raw as PageId) : "home";
+}
+
+function BackHomeBar({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="mx-auto max-w-[1280px] px-4 pt-6 sm:px-6 lg:px-8">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[#14100c] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[var(--cream)] transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
+      >
+        <ArrowLeft size={14} /> Back to Home
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
+  const [activePage, setActivePage] = useState<PageId>(() => readPageFromHash());
+  const [openDropdown, setOpenDropdown] = useState<DropdownId>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
   const [cart, setCart] = useState<CartRecord[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -367,16 +396,58 @@ export default function App() {
     }
   }
 
-  function scrollToSection(id: string) {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  function navigateTo(page: PageId, scrollTargetId?: string) {
+    setActivePage(page);
+    setOpenDropdown(null);
+    setPendingScrollId(scrollTargetId ?? null);
+    if (typeof window !== "undefined") {
+      const nextHash = page === "home" ? "" : `#${page}`;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, "", nextHash || window.location.pathname + window.location.search);
+      }
+      if (!scrollTargetId) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
   }
 
   useEffect(() => {
     setCart(readStoredCart());
   }, []);
+
+  useEffect(() => {
+    if (!pendingScrollId) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(pendingScrollId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setPendingScrollId(null);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [activePage, pendingScrollId]);
+
+  useEffect(() => {
+    const onHashChange = () => setActivePage(readPageFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openDropdown]);
 
   function updateCartRecords(nextRecords: CartRecord[]) {
     writeStoredCart(nextRecords);
@@ -462,283 +533,433 @@ export default function App() {
     <div data-safe-area-inset-root style={{ boxSizing: "border-box", paddingTop: "var(--safe-area-inset-top)", minHeight: "100vh", background: "var(--bg)" }} className="overflow-x-clip text-[var(--cream)]">
       {/* HEADER */}
       <header data-safe-area-sticky-top style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-40 border-b border-[var(--line)] bg-[#080604]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
-          <button type="button" onClick={() => scrollToSection("top")} className="flex cursor-pointer items-baseline gap-2 text-left">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+          <button type="button" onClick={() => navigateTo("home")} className="flex cursor-pointer items-baseline gap-2 text-left">
             <span className="display text-[clamp(1.4rem,3vw,2rem)] font-black tracking-[0.08em]">AZA <span className="gold-text">AURA</span></span>
             <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
           </button>
-          <nav className="order-3 flex w-full flex-wrap gap-5 text-sm font-semibold sm:order-2 sm:w-auto sm:flex-1 sm:justify-center" aria-label="Main">
-            <button type="button" onClick={() => scrollToSection("shop")} className="cursor-pointer hover:text-[var(--gold)]">Shop</button>
-            <button type="button" onClick={() => scrollToSection("books")} className="cursor-pointer hover:text-[var(--gold)]">Books</button>
-            <button type="button" onClick={() => scrollToSection("event")} className="cursor-pointer hover:text-[var(--gold)]">Event</button>
-            <button type="button" onClick={() => scrollToSection("collections")} className="cursor-pointer hover:text-[var(--gold)]">Collections</button>
-            <button type="button" onClick={() => scrollToSection("about")} className="cursor-pointer hover:text-[var(--gold)]">About</button>
-            <button type="button" onClick={() => scrollToSection("contact")} className="cursor-pointer hover:text-[var(--gold)]">Contact</button>
+
+          <nav ref={navRef} className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:justify-center sm:gap-2.5" aria-label="Main">
+            {/* Shop Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openDropdown === "shop"}
+                onClick={() => setOpenDropdown((d) => (d === "shop" ? null : "shop"))}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  openDropdown === "shop" || ["designs", "shop", "collections", "info"].includes(activePage)
+                    ? "border-[var(--gold)] bg-[var(--gold)]/15 text-[var(--gold)]"
+                    : "border-[var(--line)] text-[var(--cream)] hover:border-[var(--gold)]/70"
+                }`}
+              >
+                Shop <ChevronDown size={15} className={`transition-transform ${openDropdown === "shop" ? "rotate-180" : ""}`} />
+              </button>
+              {openDropdown === "shop" && (
+                <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-[var(--line)] bg-[#14100c] p-1.5 shadow-2xl">
+                  <button type="button" role="menuitem" onClick={() => navigateTo("designs")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "designs" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <Sparkles size={15} /> Clothing Designs
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("shop")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "shop" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <ShoppingBag size={15} /> Shop the Drop
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("collections")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "collections" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <Ruler size={15} /> Collections
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("info")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "info" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <Truck size={15} /> Size, Shipping & Returns
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Separate Books Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openDropdown === "books"}
+                onClick={() => setOpenDropdown((d) => (d === "books" ? null : "books"))}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  openDropdown === "books" || activePage === "books"
+                    ? "border-[var(--gold)] bg-[var(--gold)]/15 text-[var(--gold)]"
+                    : "border-[var(--line)] text-[var(--cream)] hover:border-[var(--gold)]/70"
+                }`}
+              >
+                <BookOpen size={15} /> Books <ChevronDown size={15} className={`transition-transform ${openDropdown === "books" ? "rotate-180" : ""}`} />
+              </button>
+              {openDropdown === "books" && (
+                <div role="menu" className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[var(--line)] bg-[#14100c] p-1.5 shadow-2xl">
+                  <button type="button" role="menuitem" onClick={() => navigateTo("books")} className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "books" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <span className="inline-flex items-center gap-2.5"><BookOpen size={15} /> The AURA Trilogy</span>
+                  </button>
+                  <div className="my-1 border-t border-[var(--line)]/70" />
+                  <button type="button" role="menuitem" onClick={() => navigateTo("books", "feel-the-aura")} className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-left text-sm text-purple-200 transition hover:bg-white/10">
+                    Book 1 · Feel the Aura
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("books", "the-aura-effect")} className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-left text-sm text-[var(--gold)] transition hover:bg-white/10">
+                    Book 2 · The Aura Effect
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("books", "carry-the-aura")} className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-left text-sm text-emerald-200 transition hover:bg-white/10">
+                    Book 3 · Carry the Aura
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* More Dropdown (Event, About, Contact) */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openDropdown === "more"}
+                onClick={() => setOpenDropdown((d) => (d === "more" ? null : "more"))}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  openDropdown === "more" || ["event", "about", "contact"].includes(activePage)
+                    ? "border-[var(--gold)] bg-[var(--gold)]/15 text-[var(--gold)]"
+                    : "border-[var(--line)] text-[var(--cream)] hover:border-[var(--gold)]/70"
+                }`}
+              >
+                Explore <ChevronDown size={15} className={`transition-transform ${openDropdown === "more" ? "rotate-180" : ""}`} />
+              </button>
+              {openDropdown === "more" && (
+                <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-[var(--line)] bg-[#14100c] p-1.5 shadow-2xl sm:left-0 sm:right-auto">
+                  <button type="button" role="menuitem" onClick={() => navigateTo("event")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "event" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <Calendar size={15} /> Upcoming Event
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("about")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "about" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <Sparkles size={15} /> About
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("contact")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "contact" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
+                    <MessageCircle size={15} /> Contact
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
+
           <div className="ml-auto flex items-center gap-2 sm:ml-0">
             <a href={YOUTUBE} target="_blank" rel="noopener noreferrer" aria-label="Don Aza-Khem on YouTube" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] hover:border-[var(--gold)] hover:text-[var(--gold)]"><Youtube size={17} /></a>
             <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label="Aza Khem on Instagram" className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] hover:border-[var(--gold)] hover:text-[var(--gold)]"><Instagram size={17} /></a>
-            <button onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }} className="flex items-center gap-2 rounded-full bg-[var(--gold)] px-3 py-2 text-sm font-bold text-black hover:bg-[var(--gold-2)]">
+            <button onClick={() => { setCheckoutStep("cart"); setCartOpen(true); }} className="flex cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-3 py-2 text-sm font-bold text-black hover:bg-[var(--gold-2)]">
               <ShoppingBag size={17} /> Cart <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-xs text-[var(--gold)]">{totalQty}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main id="top">
-        {/* HERO */}
-        <section className="relative overflow-hidden border-b border-[var(--line)] bg-black">
-          <img
-            src={heroUrl}
-            alt="Don Aza-Khem in black FEEL THE AURA hoodie with black sunglasses, Cape Town street at golden hour, Table Mountain behind"
-            className="block h-[78svh] min-h-[520px] w-full object-cover object-[center_22%] sm:h-[84svh] lg:h-[88svh]"
-          />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/10" />
-          <div className="absolute inset-x-0 bottom-0">
-            <div className="mx-auto max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-              <h1 className="display max-w-4xl text-[clamp(2.6rem,7vw,5.5rem)] font-black leading-[0.92] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
-                AZA AURA <span className="gold-text">— Feel The Aura</span>
-              </h1>
-              <p className="mt-3 text-base font-semibold tracking-wide text-white/90 sm:text-xl">Cape Town to the World</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={() => scrollToSection("new-designs")} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]">
-                  <ShoppingBag size={18} /> Buy Now
-                </button>
+      <main id="top" className="min-h-[calc(100svh-140px)]">
+        {/* LANDING PAGE (PURE HERO — NO BOOKS, NO STACKED SECTIONS) */}
+        {activePage === "home" && (
+          <section className="relative overflow-hidden bg-black">
+            <img
+              src={heroUrl}
+              alt="Don Aza-Khem in black FEEL THE AURA hoodie with black sunglasses, Cape Town street at golden hour, Table Mountain behind"
+              referrerPolicy="no-referrer"
+              className="block h-[calc(100svh-72px)] min-h-[540px] w-full object-cover object-[center_22%]"
+            />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/10" />
+            <div className="absolute inset-x-0 bottom-0">
+              <div className="mx-auto max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
+                <h1 className="display max-w-4xl text-[clamp(2.6rem,7vw,5.5rem)] font-black leading-[0.92] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
+                  AZA AURA <span className="gold-text">— Feel The Aura</span>
+                </h1>
+                <p className="mt-3 text-base font-semibold tracking-wide text-white/90 sm:text-xl">Cape Town to the World</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => navigateTo("designs")} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]">
+                    <ShoppingBag size={18} /> Buy Now
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
-        {/* FEEL THE AURA — NEW DESIGNS */}
-        <section id="new-designs" className="scroll-mt-24 border-b border-[var(--line)] bg-[#0d0a08]">
-          <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]"><Sparkles size={14} /> Clothing Collection</p>
-                <h2 className="display text-[clamp(2.1rem,5.5vw,3.8rem)] font-black leading-[0.95]">FEEL THE AURA —<br /><span className="gold-text">CLOTHING DESIGNS</span></h2>
-                <p className="mt-3 max-w-2xl text-[var(--muted)]">Three signature clothing pieces from the collection. Pick your garment, colour, and size, then add it to your cart.</p>
+        {/* CLOTHING DESIGNS PAGE */}
+        {activePage === "designs" && (
+          <div className="bg-[#0d0a08]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="new-designs" className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]"><Sparkles size={14} /> Clothing Collection</p>
+                  <h1 className="display text-[clamp(2.1rem,5.5vw,3.8rem)] font-black leading-[0.95]">FEEL THE AURA —<br /><span className="gold-text">CLOTHING DESIGNS</span></h1>
+                  <p className="mt-3 max-w-2xl text-[var(--muted)]">Three signature clothing pieces from the collection. Pick your garment, colour, and size, then add it to your cart.</p>
+                </div>
+                <button type="button" onClick={() => navigateTo("shop")} className="cursor-pointer font-bold text-[var(--gold)] hover:text-[var(--gold-2)]">Shop all products →</button>
               </div>
-              <button type="button" onClick={() => scrollToSection("shop")} className="cursor-pointer font-bold text-[var(--gold)]">Shop all products ↓</button>
-            </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {DESIGNS.map((d) => {
-                const sel = designSelections[d.id];
-                const option = d.options[sel.option];
-                const selectedColorObj = d.colors.find((c) => c.name === sel.color) ?? d.colors[0];
-                const isCustomColor = sel.color !== d.colors[0].name;
-                return (
-                  <article key={d.id} className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
-                    <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-black sm:h-[460px]">
-                      <GarmentImage
-                        src={d.image}
-                        alt={`${d.name} — ${sel.color}`}
-                        mode={d.recolorMode}
-                        targetHex={selectedColorObj.hex}
-                        secondaryHex={selectedColorObj.secondaryHex}
-                        isDefaultColor={!isCustomColor}
-                        preservePortraitCenter={d.preservePortraitCenter}
-                        silhouettePolygon={d.silhouettePolygon}
-                        portraitBounds={d.portraitBounds}
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-[var(--gold)]">{d.tag}</span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-xl font-bold leading-snug [overflow-wrap:anywhere]">{d.name}</h3>
-                        <strong className="shrink-0 text-lg text-[var(--gold)]">{rand(option.price)}</strong>
+              <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {DESIGNS.map((d) => {
+                  const sel = designSelections[d.id];
+                  const option = d.options[sel.option];
+                  const selectedColorObj = d.colors.find((c) => c.name === sel.color) ?? d.colors[0];
+                  const isCustomColor = sel.color !== d.colors[0].name;
+                  return (
+                    <article key={d.id} className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
+                      <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-black sm:h-[460px]">
+                        <GarmentImage
+                          src={d.image}
+                          alt={`${d.name} — ${sel.color}`}
+                          mode={d.recolorMode}
+                          targetHex={selectedColorObj.hex}
+                          secondaryHex={selectedColorObj.secondaryHex}
+                          isDefaultColor={!isCustomColor}
+                          preservePortraitCenter={d.preservePortraitCenter}
+                          silhouettePolygon={d.silhouettePolygon}
+                          portraitBounds={d.portraitBounds}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-[var(--gold)]">{d.tag}</span>
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere]">{d.desc}</p>
-                      <p className="mt-3 text-sm font-semibold text-[var(--cream)]">{d.bestFor}</p>
-                      {d.options.length > 1 && (
-                        <div className="mt-4">
-                          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Garment — {option.label} · {rand(option.price)}</p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {d.options.map((o, i) => (
-                              <button key={o.label} type="button" onClick={() => setDesignSel(d.id, { option: i })} aria-pressed={sel.option === i} className="color-btn cursor-pointer rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold">{o.label} · {rand(o.price)}</button>
-                            ))}
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <h2 className="text-xl font-bold leading-snug [overflow-wrap:anywhere]">{d.name}</h2>
+                          <strong className="shrink-0 text-lg text-[var(--gold)]">{rand(option.price)}</strong>
+                        </div>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere]">{d.desc}</p>
+                        <p className="mt-3 text-sm font-semibold text-[var(--cream)]">{d.bestFor}</p>
+                        {d.options.length > 1 && (
+                          <div className="mt-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Garment — {option.label} · {rand(option.price)}</p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {d.options.map((o, i) => (
+                                <button key={o.label} type="button" onClick={() => setDesignSel(d.id, { option: i })} aria-pressed={sel.option === i} className="color-btn cursor-pointer rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold">{o.label} · {rand(o.price)}</button>
+                              ))}
+                            </div>
                           </div>
+                        )}
+                        <div className="mt-4">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Colour — {sel.color}</p>
+                          <ColorSwatches colors={d.colors} selected={sel.color} onSelect={(name) => setDesignSel(d.id, { color: name })} />
                         </div>
-                      )}
-                      <div className="mt-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Colour — {sel.color}</p>
-                        <ColorSwatches colors={d.colors} selected={sel.color} onSelect={(name) => setDesignSel(d.id, { color: name })} />
-                      </div>
-                      <div className="mt-3">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Size — {sel.size}</p>
-                        <div className="mt-2 flex flex-wrap gap-2">{SIZES.map((s) => <button key={s} type="button" onClick={() => setDesignSel(d.id, { size: s })} aria-pressed={sel.size === s} className="size-btn h-9 min-w-9 cursor-pointer rounded-lg border border-[var(--line)] px-2 text-sm font-bold">{s}</button>)}</div>
-                      </div>
-                      <button type="button" disabled={busyId === d.id} onClick={() => addDesignToCart(d)} className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3 font-bold text-black hover:bg-[var(--gold-2)] disabled:opacity-60">{busyId === d.id ? "Adding…" : <>Add to Cart · {rand(option.price)} <ShoppingBag size={17} /></>}</button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SHOP */}
-        <section id="shop" className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><h2 className="display text-[clamp(2rem,5vw,3.4rem)] font-black leading-none">SHOP THE DROP</h2><p className="mt-2 text-[var(--muted)]">One product per card. Clear prices. Choose your colour and size.</p></div>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by collection">
-            {["All", "CPT Collection", "JHB Move Collection", "Aura Essentials"].map((c) => (
-              <button key={c} type="button" onClick={() => setFilter(c)} aria-pressed={filter === c} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${filter === c ? "border-[var(--gold)] bg-[var(--gold)] text-black" : "border-[var(--line)] hover:border-[var(--gold)]"}`}>{c}</button>
-            ))}
-          </div>
-
-          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {visible.map((p) => {
-              const sel = selections[p.id];
-              const option = p.options ? p.options[sel.option] : null;
-              const price = option ? option.price : p.price;
-              const selectedColorObj = p.colors.find((c) => c.name === sel.color) ?? p.colors[0];
-              const isCustomColor = sel.color !== p.colors[0].name;
-              return (
-                <article key={p.id} className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
-                  <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-black sm:h-[460px]">
-                    <GarmentImage
-                      src={p.image}
-                      alt={`${p.name} — ${sel.color}`}
-                      mode={p.recolorMode}
-                      targetHex={selectedColorObj.hex}
-                      secondaryHex={selectedColorObj.secondaryHex}
-                      isDefaultColor={!isCustomColor}
-                      className="h-full w-full object-cover"
-                    />
-                    <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-[var(--gold)]">{p.tag}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <div className="flex items-start justify-between gap-3"><h3 className="text-[17px] font-bold leading-snug [overflow-wrap:anywhere] sm:text-xl">{p.name}</h3><strong className="shrink-0 text-lg text-[var(--gold)]">{rand(price)}</strong></div>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere]">{p.desc}</p>
-                    {p.options && (
-                      <div className="mt-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Garment — {option?.label} · {rand(price)}</p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {p.options.map((o, i) => (
-                            <button key={o.label} type="button" onClick={() => setSel(p.id, { option: i })} aria-pressed={sel.option === i} className="color-btn cursor-pointer rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold">{o.label} · {rand(o.price)}</button>
-                          ))}
+                        <div className="mt-3">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Size — {sel.size}</p>
+                          <div className="mt-2 flex flex-wrap gap-2">{SIZES.map((s) => <button key={s} type="button" onClick={() => setDesignSel(d.id, { size: s })} aria-pressed={sel.size === s} className="size-btn h-9 min-w-9 cursor-pointer rounded-lg border border-[var(--line)] px-2 text-sm font-bold">{s}</button>)}</div>
                         </div>
+                        <button type="button" disabled={busyId === d.id} onClick={() => addDesignToCart(d)} className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3 font-bold text-black hover:bg-[var(--gold-2)] disabled:opacity-60">{busyId === d.id ? "Adding…" : <>Add to Cart · {rand(option.price)} <ShoppingBag size={17} /></>}</button>
                       </div>
-                    )}
-                    <div className="mt-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Colour — {sel.color}</p>
-                      <ColorSwatches colors={p.colors} selected={sel.color} onSelect={(name) => setSel(p.id, { color: name })} />
-                    </div>
-                    <div className="mt-3"><p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Size — {sel.size}</p><div className="mt-2 flex flex-wrap gap-2">{SIZES.map((s) => <button key={s} type="button" onClick={() => setSel(p.id, { size: s })} aria-pressed={sel.size === s} className="size-btn h-9 min-w-9 cursor-pointer rounded-lg border border-[var(--line)] px-2 text-sm font-bold">{s}</button>)}</div></div>
-                    <button type="button" disabled={busyId === p.id} onClick={() => addToCart(p)} className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3 font-bold text-black hover:bg-[var(--gold-2)] disabled:opacity-60">{busyId === p.id ? "Adding…" : <>Add to Cart · {rand(price)} <ShoppingBag size={17} /></>}</button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* BOOKS — THE AURA TRILOGY */}
-        <BooksSection />
-
-        {/* UPCOMING EVENT — THE LISTENING SESSION */}
-        <section id="event" className="scroll-mt-24 border-t border-[var(--line)] bg-[#080604]">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-14 lg:px-8">
-            <div className="mx-auto w-full max-w-[460px]">
-              <img
-                src={listeningEventUrl}
-                alt="Don Aza-Khem — The Aura Trilogy: The Listening Session, Cape Town. Venue, date and tickets to be announced."
-                referrerPolicy="no-referrer"
-                className="block aspect-[4/5] w-full rounded-3xl border border-[var(--line)] object-cover shadow-2xl"
-              />
-            </div>
-            <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
-                <Calendar size={14} /> Upcoming Event · Cape Town
-              </p>
-              <h2 className="display text-[clamp(2.1rem,5vw,3.6rem)] font-black leading-[0.95]">
-                THE AURA TRILOGY<br />
-                <span className="gold-text">THE LISTENING SESSION</span>
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-                A rap album listening session experience — not a book launch. Three books, three acts: Violet, Gold, and Green, bringing together DJs, performers, fashion, and media.
-              </p>
-              <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Location</dt>
-                  <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--cream)]">
-                    <MapPin size={16} className="shrink-0 text-[var(--gold)]" /> Cape Town
-                  </dd>
-                </div>
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Venue · Date · Tickets</dt>
-                  <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--gold)]">
-                    <Calendar size={16} className="shrink-0" /> To Be Announced
-                  </dd>
-                </div>
-              </dl>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href={`https://wa.me/${WHATSAPP_WA_NUMBER}?text=${encodeURIComponent("Hi Don Aza-Khem, please keep me updated when the venue, date, and tickets for The Aura Trilogy Listening Session in Cape Town are announced.")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]"
-                >
-                  <MessageCircle size={18} /> Get Event Updates
-                </a>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection("books")}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3 font-semibold hover:border-[var(--gold)]"
-                >
-                  <BookOpen size={18} /> Explore The Trilogy
-                </button>
+                    </article>
+                  );
+                })}
               </div>
-            </div>
+            </section>
           </div>
-        </section>
+        )}
 
-        {/* COLLECTIONS */}
-        <section id="collections" className="border-y border-[var(--line)] bg-[#0d0a08]">
-          <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-            <h2 className="display text-[clamp(2rem,5vw,3.2rem)] font-black">COLLECTIONS</h2>
-            <div className="mt-7 grid gap-5 md:grid-cols-3">
-              {[
-                { name: "CPT Collection", desc: "Where it started. Cape Town streets, coast and everyday confidence.", detail: "Tour Hoodie · 1 piece" },
-                { name: "JHB Move Collection", desc: "Built for motion. Bold layers for the city that never slows down.", detail: "Cargo Pants · Varsity Jacket" },
-                { name: "Aura Essentials", desc: "The foundation. Hoodies, tees, caps and beanies in everyday rotation.", detail: "Beanie + Black Tee Set" },
-              ].map((c) => (
-                <article key={c.name} className="card-hover rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6">
-                  <div className="display text-4xl font-black gold-text">{c.name.split(" ")[0]}</div>
-                  <h3 className="mt-4 text-xl font-bold">{c.name}</h3><p className="mt-2 leading-relaxed text-[var(--muted)]">{c.desc}</p><p className="mt-5 text-sm font-semibold text-[var(--gold)]">{c.detail}</p>
-                  <button onClick={() => { setFilter(c.name); document.getElementById("shop")?.scrollIntoView(); }} className="mt-4 font-bold text-white underline decoration-[var(--gold)] underline-offset-4">Shop {c.name} →</button>
-                </article>
-              ))}
-            </div>
+        {/* SHOP THE DROP PAGE */}
+        {activePage === "shop" && (
+          <div>
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="shop" className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div><h1 className="display text-[clamp(2rem,5vw,3.4rem)] font-black leading-none">SHOP THE DROP</h1><p className="mt-2 text-[var(--muted)]">One product per card. Clear prices. Choose your colour and size.</p></div>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by collection">
+                {["All", "CPT Collection", "JHB Move Collection", "Aura Essentials"].map((c) => (
+                  <button key={c} type="button" onClick={() => setFilter(c)} aria-pressed={filter === c} className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${filter === c ? "border-[var(--gold)] bg-[var(--gold)] text-black" : "border-[var(--line)] hover:border-[var(--gold)]"}`}>{c}</button>
+                ))}
+              </div>
+
+              <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {visible.map((p) => {
+                  const sel = selections[p.id];
+                  const option = p.options ? p.options[sel.option] : null;
+                  const price = option ? option.price : p.price;
+                  const selectedColorObj = p.colors.find((c) => c.name === sel.color) ?? p.colors[0];
+                  const isCustomColor = sel.color !== p.colors[0].name;
+                  return (
+                    <article key={p.id} className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
+                      <div className="relative flex h-[380px] items-center justify-center overflow-hidden bg-black sm:h-[460px]">
+                        <GarmentImage
+                          src={p.image}
+                          alt={`${p.name} — ${sel.color}`}
+                          mode={p.recolorMode}
+                          targetHex={selectedColorObj.hex}
+                          secondaryHex={selectedColorObj.secondaryHex}
+                          isDefaultColor={!isCustomColor}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute left-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-[var(--gold)]">{p.tag}</span>
+                      </div>
+                      <div className="flex flex-1 flex-col p-4 sm:p-5">
+                        <div className="flex items-start justify-between gap-3"><h2 className="text-[17px] font-bold leading-snug [overflow-wrap:anywhere] sm:text-xl">{p.name}</h2><strong className="shrink-0 text-lg text-[var(--gold)]">{rand(price)}</strong></div>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere]">{p.desc}</p>
+                        {p.options && (
+                          <div className="mt-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Garment — {option?.label} · {rand(price)}</p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {p.options.map((o, i) => (
+                                <button key={o.label} type="button" onClick={() => setSel(p.id, { option: i })} aria-pressed={sel.option === i} className="color-btn cursor-pointer rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold">{o.label} · {rand(o.price)}</button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="mt-4">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Colour — {sel.color}</p>
+                          <ColorSwatches colors={p.colors} selected={sel.color} onSelect={(name) => setSel(p.id, { color: name })} />
+                        </div>
+                        <div className="mt-3"><p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Size — {sel.size}</p><div className="mt-2 flex flex-wrap gap-2">{SIZES.map((s) => <button key={s} type="button" onClick={() => setSel(p.id, { size: s })} aria-pressed={sel.size === s} className="size-btn h-9 min-w-9 cursor-pointer rounded-lg border border-[var(--line)] px-2 text-sm font-bold">{s}</button>)}</div></div>
+                        <button type="button" disabled={busyId === p.id} onClick={() => addToCart(p)} className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3 font-bold text-black hover:bg-[var(--gold-2)] disabled:opacity-60">{busyId === p.id ? "Adding…" : <>Add to Cart · {rand(price)} <ShoppingBag size={17} /></>}</button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
           </div>
-        </section>
+        )}
 
-        {/* ABOUT */}
-        <section id="about" className="mx-auto grid max-w-[1280px] gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:px-8">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--gold)]">The Story</p><h2 className="display mt-3 text-[clamp(2.2rem,5vw,3.8rem)] font-black leading-[0.95]">FROM CAPE TOWN,<br />FOR THE WORLD.</h2><p className="mt-5 text-2xl font-bold leading-snug">Feel the Aura.</p></div>
-          <div className="space-y-4 leading-relaxed text-[var(--muted)]"><p>Don Aza-Khem is a Cape Town creator building a life around lifestyle, travel and motivation. AZA AURA is that energy made wearable — confidence you can put on before you walk out the door.</p><p>Every piece is designed to move with you: from a morning in the Mother City to a long road to Johannesburg and everywhere after that. It is streetwear with intention — bold, warm and grounded.</p><div className="flex flex-wrap gap-2 pt-2"><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Lifestyle</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Travel</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Motivation</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Cape Town</span></div></div>
-        </section>
-
-        {/* SIZE / SHIPPING / RETURNS */}
-        <section className="border-t border-[var(--line)] bg-[#0d0a08]">
-          <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-3 lg:px-8">
-            <article><div className="flex items-center gap-2 text-[var(--gold)]"><Ruler size={20} /><h2 className="display text-xl font-black">SIZE GUIDE</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Our hoodies and tees are made with a relaxed, boxy fit. If you are between sizes, size down for a regular fit or keep your usual size for the oversized look.</p><div className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)]"><table className="w-full text-left text-sm"><thead className="bg-[var(--surface-2)]"><tr><th className="p-3">Size</th><th className="p-3">Chest</th><th className="p-3">Fit</th></tr></thead><tbody>{[["S","96–101 cm","Regular"],["M","102–107 cm","Relaxed"],["L","108–114 cm","Relaxed"],["XL","115–122 cm","Oversized"],["XXL","123–130 cm","Oversized"]].map((r) => <tr key={r[0]} className="border-t border-[var(--line)]"><td className="p-3 font-bold">{r[0]}</td><td className="p-3">{r[1]}</td><td className="p-3">{r[2]}</td></tr>)}</tbody></table></div></article>
-            <article><div className="flex items-center gap-2 text-[var(--gold)]"><Truck size={20} /><h2 className="display text-xl font-black">SHIPPING — SOUTH AFRICA</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Delivery across South Africa, including Cape Town and Johannesburg. Nationwide delivery via Courier Guy / Paxi style courier.</p><ul className="mt-4 space-y-2 text-sm"><li>• Delivery time: 3–5 working days</li><li>• CPT / JHB delivery available</li><li>• Pay via Capitec EFT at checkout</li><li>• Send proof of payment & confirm delivery fee on WhatsApp</li></ul></article>
-            <article><div className="flex items-center gap-2 text-[var(--gold)]"><RotateCcw size={20} /><h2 className="display text-xl font-black">RETURNS</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Changed your mind or need another size? Message us on WhatsApp or Instagram within 7 days of delivery. Items must be unworn, unwashed and with tags attached.</p><p className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm leading-relaxed">Size help? Message {WHATSAPP_NUMBER_DISPLAY} on WhatsApp before you order and we will help you choose.</p></article>
+        {/* COLLECTIONS PAGE */}
+        {activePage === "collections" && (
+          <div className="bg-[#0d0a08]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="collections" className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+              <h1 className="display text-[clamp(2rem,5vw,3.4rem)] font-black">COLLECTIONS</h1>
+              <div className="mt-7 grid gap-5 md:grid-cols-3">
+                {[
+                  { name: "CPT Collection", desc: "Where it started. Cape Town streets, coast and everyday confidence.", detail: "Tour Hoodie · 1 piece" },
+                  { name: "JHB Move Collection", desc: "Built for motion. Bold layers for the city that never slows down.", detail: "Cargo Pants · Varsity Jacket" },
+                  { name: "Aura Essentials", desc: "The foundation. Hoodies, tees, caps and beanies in everyday rotation.", detail: "Beanie + Black Tee Set" },
+                ].map((c) => (
+                  <article key={c.name} className="card-hover rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6">
+                    <div className="display text-4xl font-black gold-text">{c.name.split(" ")[0]}</div>
+                    <h2 className="mt-4 text-xl font-bold">{c.name}</h2><p className="mt-2 leading-relaxed text-[var(--muted)]">{c.desc}</p><p className="mt-5 text-sm font-semibold text-[var(--gold)]">{c.detail}</p>
+                    <button type="button" onClick={() => { setFilter(c.name); navigateTo("shop"); }} className="mt-4 cursor-pointer font-bold text-white underline decoration-[var(--gold)] underline-offset-4">Shop {c.name} →</button>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
-        </section>
+        )}
+
+        {/* SIZE / SHIPPING / RETURNS PAGE */}
+        {activePage === "info" && (
+          <div className="bg-[#080604]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+              <h1 className="display mb-8 text-[clamp(2rem,5vw,3.4rem)] font-black">SIZE, SHIPPING & RETURNS</h1>
+              <div className="grid gap-8 lg:grid-cols-3">
+                <article><div className="flex items-center gap-2 text-[var(--gold)]"><Ruler size={20} /><h2 className="display text-xl font-black">SIZE GUIDE</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Our hoodies and tees are made with a relaxed, boxy fit. If you are between sizes, size down for a regular fit or keep your usual size for the oversized look.</p><div className="mt-4 overflow-hidden rounded-2xl border border-[var(--line)]"><table className="w-full text-left text-sm"><thead className="bg-[var(--surface-2)]"><tr><th className="p-3">Size</th><th className="p-3">Chest</th><th className="p-3">Fit</th></tr></thead><tbody>{[["S","96–101 cm","Regular"],["M","102–107 cm","Relaxed"],["L","108–114 cm","Relaxed"],["XL","115–122 cm","Oversized"],["XXL","123–130 cm","Oversized"]].map((r) => <tr key={r[0]} className="border-t border-[var(--line)]"><td className="p-3 font-bold">{r[0]}</td><td className="p-3">{r[1]}</td><td className="p-3">{r[2]}</td></tr>)}</tbody></table></div></article>
+                <article><div className="flex items-center gap-2 text-[var(--gold)]"><Truck size={20} /><h2 className="display text-xl font-black">SHIPPING — SOUTH AFRICA</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Delivery across South Africa, including Cape Town and Johannesburg. Nationwide delivery via Courier Guy / Paxi style courier.</p><ul className="mt-4 space-y-2 text-sm"><li>• Delivery time: 3–5 working days</li><li>• CPT / JHB delivery available</li><li>• Pay via Capitec EFT at checkout</li><li>• Send proof of payment & confirm delivery fee on WhatsApp</li></ul></article>
+                <article><div className="flex items-center gap-2 text-[var(--gold)]"><RotateCcw size={20} /><h2 className="display text-xl font-black">RETURNS</h2></div><p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Changed your mind or need another size? Message us on WhatsApp or Instagram within 7 days of delivery. Items must be unworn, unwashed and with tags attached.</p><p className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm leading-relaxed">Size help? Message {WHATSAPP_NUMBER_DISPLAY} on WhatsApp before you order and we will help you choose.</p></article>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* BOOKS PAGE (DEDICATED SEPARATE PAGE) */}
+        {activePage === "books" && (
+          <div className="bg-[#130f1a]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <BooksSection />
+          </div>
+        )}
+
+        {/* UPCOMING EVENT PAGE */}
+        {activePage === "event" && (
+          <div className="bg-[#080604]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="event" className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-14 lg:px-8">
+              <div className="mx-auto w-full max-w-[460px]">
+                <img
+                  src={listeningEventUrl}
+                  alt="Don Aza-Khem — The Aura Trilogy: The Listening Session, Cape Town. Venue, date and tickets to be announced."
+                  referrerPolicy="no-referrer"
+                  className="block aspect-[4/5] w-full rounded-3xl border border-[var(--line)] object-cover shadow-2xl"
+                />
+              </div>
+              <div>
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
+                  <Calendar size={14} /> Upcoming Event · Cape Town
+                </p>
+                <h1 className="display text-[clamp(2.1rem,5vw,3.6rem)] font-black leading-[0.95]">
+                  THE AURA TRILOGY<br />
+                  <span className="gold-text">THE LISTENING SESSION</span>
+                </h1>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+                  A rap album listening session experience — not a book launch. Three books, three acts: Violet, Gold, and Green, bringing together DJs, performers, fashion, and media.
+                </p>
+                <dl className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Location</dt>
+                    <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--cream)]">
+                      <MapPin size={16} className="shrink-0 text-[var(--gold)]" /> Cape Town
+                    </dd>
+                  </div>
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Venue · Date · Tickets</dt>
+                    <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--gold)]">
+                      <Calendar size={16} className="shrink-0" /> To Be Announced
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a
+                    href={`https://wa.me/${WHATSAPP_WA_NUMBER}?text=${encodeURIComponent("Hi Don Aza-Khem, please keep me updated when the venue, date, and tickets for The Aura Trilogy Listening Session in Cape Town are announced.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]"
+                  >
+                    <MessageCircle size={18} /> Get Event Updates
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo("books")}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3 font-semibold hover:border-[var(--gold)]"
+                  >
+                    <BookOpen size={18} /> Explore The Trilogy
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ABOUT PAGE */}
+        {activePage === "about" && (
+          <div className="bg-[#080604]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="about" className="mx-auto grid max-w-[1280px] gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:px-8">
+              <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--gold)]">The Story</p><h1 className="display mt-3 text-[clamp(2.2rem,5vw,3.8rem)] font-black leading-[0.95]">FROM CAPE TOWN,<br />FOR THE WORLD.</h1><p className="mt-5 text-2xl font-bold leading-snug">Feel the Aura.</p></div>
+              <div className="space-y-4 leading-relaxed text-[var(--muted)]"><p>Don Aza-Khem is a Cape Town creator building a life around lifestyle, travel and motivation. AZA AURA is that energy made wearable — confidence you can put on before you walk out the door.</p><p>Every piece is designed to move with you: from a morning in the Mother City to a long road to Johannesburg and everywhere after that. It is streetwear with intention — bold, warm and grounded.</p><div className="flex flex-wrap gap-2 pt-2"><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Lifestyle</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Travel</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Motivation</span><span className="rounded-full border border-[var(--line)] px-3 py-1 text-sm">Cape Town</span></div></div>
+            </section>
+          </div>
+        )}
+
+        {/* CONTACT PAGE */}
+        {activePage === "contact" && (
+          <div className="bg-[#080604]">
+            <BackHomeBar onBack={() => navigateTo("home")} />
+            <section id="contact" className="mx-auto grid max-w-[1280px] gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.2fr_.8fr] lg:px-8">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--gold)]">Get In Touch</p>
+                <h1 className="display mt-3 text-[clamp(2.2rem,5vw,3.8rem)] font-black leading-[0.95]">CONTACT <span className="gold-text">AZA AURA</span></h1>
+                <p className="mt-4 max-w-md leading-relaxed text-[var(--muted)]">Feel the Aura. Cape Town to the World. Official merch and books by Don Aza-Khem.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a href={YOUTUBE} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Youtube size={17} /> YouTube · @Donaza-khem</a>
+                  <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={17} /> Instagram · @aza_khem2026</a>
+                  <a href={GUMROAD} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><BookOpen size={17} /> Books · Gumroad</a>
+                </div>
+              </div>
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6">
+                <h2 className="display text-xl font-black">DIRECT DETAILS</h2>
+                <p className="mt-4 flex items-start gap-2.5 text-[var(--muted)]"><MapPin size={18} className="mt-0.5 shrink-0 text-[var(--gold)]" /> Cape Town, South Africa</p>
+                <p className="mt-3 flex items-center gap-2.5 text-[var(--muted)]"><MessageCircle size={18} className="shrink-0 text-[var(--gold)]" /> WhatsApp · {WHATSAPP_NUMBER_DISPLAY}</p>
+                <p className="mt-3 flex items-center gap-2.5 text-[var(--muted)]"><Mail size={18} className="shrink-0 text-[var(--gold)]" /> {ORDER_EMAIL}</p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  <a href={`https://wa.me/${WHATSAPP_WA_NUMBER}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-5 py-2.5 text-sm font-bold text-black hover:bg-[var(--gold-2)]"><MessageCircle size={16} /> Order on WhatsApp</a>
+                  <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={16} /> DM Instagram</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
       </main>
 
-      {/* FOOTER */}
-      <footer id="contact" className="border-t border-[var(--line)]">
-        <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_.8fr] lg:px-8">
-          <div><div className="display text-3xl font-black">AZA <span className="gold-text">AURA</span></div><p className="mt-3 max-w-md leading-relaxed text-[var(--muted)]">Feel the Aura. Cape Town to the World. Official merch and books by Don Aza-Khem.</p><div className="mt-5 flex flex-wrap gap-3"><a href={YOUTUBE} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Youtube size={17} /> YouTube · @Donaza-khem</a><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={17} /> Instagram · @aza_khem2026</a><a href={GUMROAD} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--gold)]"><BookOpen size={17} /> Books · Gumroad</a></div></div>
-          <div><h2 className="font-bold">Contact</h2><p className="mt-3 flex items-start gap-2 text-[var(--muted)]"><MapPin size={18} className="mt-0.5 shrink-0" /> Cape Town, South Africa</p><p className="mt-3 flex items-center gap-2 text-[var(--muted)]"><MessageCircle size={18} /> WhatsApp · {WHATSAPP_NUMBER_DISPLAY}</p><p className="mt-3 flex items-center gap-2 text-[var(--muted)]"><Mail size={18} /> {ORDER_EMAIL}</p><div className="mt-4 flex flex-wrap gap-2.5"><a href={`https://wa.me/${WHATSAPP_WA_NUMBER}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-5 py-2.5 text-sm font-bold text-black hover:bg-[var(--gold-2)]"><MessageCircle size={16} /> Order on WhatsApp</a><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-semibold hover:border-[var(--gold)]"><Instagram size={16} /> DM Instagram</a></div></div>
-        </div>
-        <div className="border-t border-[var(--line)] px-4 py-4 text-center text-xs text-[var(--muted)]">© {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.</div>
+      {/* COMPACT FOOTER (NO BOOKS ON LANDING PAGE) */}
+      <footer className="border-t border-[var(--line)] px-4 py-5 text-center text-xs text-[var(--muted)]">
+        © {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.
       </footer>
 
       {/* CART DRAWER & CHECK OUT */}
