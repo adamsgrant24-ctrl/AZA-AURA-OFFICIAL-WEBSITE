@@ -177,17 +177,23 @@ export default function BooksSection() {
               key={book.id}
               className="card-hover flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]"
             >
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--line)]/70 bg-black px-4 py-3">
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-bold ${book.accentBorder} ${book.accentBg} ${book.accentText}`}
+                >
+                  {book.bookNumber} · {book.edition}
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  {book.formatMeta}
+                </span>
+              </div>
               <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-black">
                 <img
                   src={book.cover}
                   alt={`${book.title}: ${book.subtitle}`}
+                  referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
-                <span
-                  className={`absolute left-3 top-3 rounded-full border px-3 py-1 text-xs font-bold backdrop-blur ${book.accentBorder} ${book.accentBg} ${book.accentText}`}
-                >
-                  {book.bookNumber} · {book.edition}
-                </span>
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -214,7 +220,7 @@ export default function BooksSection() {
                   {book.summary}
                 </p>
                 <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-                  {book.formatMeta} · Instant Download
+                  Instant Download · Gumroad
                 </p>
                 <a
                   href={book.url}
