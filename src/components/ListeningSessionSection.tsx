@@ -251,7 +251,7 @@ export default function ListeningSessionSection({
 
   return (
     <div id="event" className="listening-session-scope overflow-x-clip">
-      {/* HERO & THREE-ACT SWITCHER */}
+      {/* OFFICIAL EVENT POSTER — AT THE TOP */}
       <section className="ls-stars relative overflow-hidden">
         <div
           aria-hidden="true"
@@ -259,6 +259,53 @@ export default function ListeningSessionSection({
           style={{ background: `radial-gradient(closest-side, ${act.glow}, transparent)` }}
         />
         <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,380px)_1fr]">
+            <div className="mx-auto w-full max-w-[380px]">
+              <img
+                src={posterUrl}
+                alt="Don Aza-Khem — The Aura Trilogy: The Listening Session, Cape Town. Venue, date and tickets to be announced."
+                referrerPolicy="no-referrer"
+                className="block aspect-[4/5] w-full rounded-3xl border border-[var(--ls-line)] object-cover shadow-2xl"
+              />
+            </div>
+            <div>
+              <p className="font-ls-display text-xs tracking-[0.4em]" style={{ color: act.color }}>
+                OFFICIAL POSTER
+              </p>
+              <h1 className="font-ls-display mt-3 text-[clamp(2rem,5.5vw,3.2rem)] font-bold leading-[1.08]">
+                A rap album listening session experience
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ls-muted)] sm:text-lg">
+                Three books, three acts — Violet, Gold, and Green — bringing together DJs,
+                performers, fashion, and media at Youngblood Africa, Bree Street. Date and
+                tickets will be announced soon.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href={updatesHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-[#12081f] transition-transform hover:-translate-y-0.5"
+                  style={{ background: act.color, boxShadow: `0 0 28px ${act.glow}` }}
+                >
+                  <MessageCircle size={17} /> Get Event Updates
+                </a>
+                <button
+                  type="button"
+                  onClick={onExploreBooks}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-[var(--ls-surface)] px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--ls-muted)]"
+                >
+                  <BookOpen size={17} /> Explore The Trilogy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HERO & THREE-ACT SWITCHER */}
+      <section className="relative overflow-hidden border-t border-[var(--ls-line)]">
+        <div className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--ls-muted)]">
             <span>Don Aza-Khem</span>
             <span className="inline-flex items-center gap-2">
@@ -272,11 +319,11 @@ export default function ListeningSessionSection({
               <p className="font-ls-display text-sm tracking-[0.5em] text-[var(--ls-muted)]">
                 THE AURA TRILOGY
               </p>
-              <h1 className="font-ls-display mt-3 text-[clamp(2.4rem,8vw,4.6rem)] font-bold leading-[1.04]">
+              <h2 className="font-ls-display mt-3 text-[clamp(2.4rem,8vw,4.6rem)] font-bold leading-[1.04]">
                 Cape Town
                 <br />
                 Listening Session
-              </h1>
+              </h2>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ls-muted)] sm:text-lg">
                 Not a normal book launch. A three-act gallery event — three books,
                 three original albums, three fashion looks — performed in one room
@@ -351,50 +398,6 @@ export default function ListeningSessionSection({
       </section>
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* OFFICIAL EVENT POSTER */}
-        <section className="border-t border-[var(--ls-line)] py-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,380px)_1fr]">
-            <div className="mx-auto w-full max-w-[380px]">
-              <img
-                src={posterUrl}
-                alt="Don Aza-Khem — The Aura Trilogy: The Listening Session, Cape Town. Venue, date and tickets to be announced."
-                referrerPolicy="no-referrer"
-                className="block aspect-[4/5] w-full rounded-3xl border border-[var(--ls-line)] object-cover shadow-2xl"
-              />
-            </div>
-            <div>
-              <p className="font-ls-display text-xs tracking-[0.4em]" style={{ color: act.color }}>
-                OFFICIAL POSTER
-              </p>
-              <h2 className="font-ls-display mt-3 text-[clamp(1.7rem,4.5vw,2.6rem)] font-bold leading-tight">
-                A rap album listening session experience
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ls-muted)]">
-                Three books, three acts — Violet, Gold, and Green — bringing together DJs,
-                performers, fashion, and media at Youngblood Africa, Bree Street. Date and
-                tickets will be announced soon.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href={updatesHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-[#12081f] transition-transform hover:-translate-y-0.5"
-                  style={{ background: act.color, boxShadow: `0 0 28px ${act.glow}` }}
-                >
-                  <MessageCircle size={17} /> Get Event Updates
-                </a>
-                <button
-                  type="button"
-                  onClick={onExploreBooks}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-[var(--ls-surface)] px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--ls-muted)]"
-                >
-                  <BookOpen size={17} /> Explore The Trilogy
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* SPONSOR PACKAGES */}
         <section id="sponsors" aria-labelledby="packages-heading" className="scroll-mt-24 border-t border-[var(--ls-line)] py-14">
