@@ -4,7 +4,10 @@ import {
   BookOpen,
   Calendar,
   Check,
+  Copy,
   Disc3,
+  Download,
+  Loader2,
   MapPin,
   MessageCircle,
   Radio,
@@ -229,6 +232,9 @@ type ListeningSessionSectionProps = {
   onExploreBooks: () => void;
 };
 
+const PDF_URL = "/downloads/aura-trilogy-listening-session-deck.pdf";
+const PDF_FILENAME = "AZA-AURA-Cape-Town-Listening-Session.pdf";
+
 export default function ListeningSessionSection({
   posterUrl,
   whatsappWaNumber,
@@ -239,8 +245,48 @@ export default function ListeningSessionSection({
 }: ListeningSessionSectionProps) {
   const [actId, setActId] = useState("violet");
   const [pkgId, setPkgId] = useState("presenting");
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [copiedLink, setCopiedLink] = useState(false);
   const act = ACTS.find((a) => a.id === actId) ?? ACTS[0];
   const pkg = PACKAGES.find((p) => p.id === pkgId) ?? PACKAGES[0];
+
+  const handleDownloadPdf = async () => {
+    if (pdfStatus === "loading") return;
+    setPdfStatus("loading");
+    try {
+      const response = await fetch(PDF_URL, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const buffer = await response.arrayBuffer();
+      const blob = new Blob([buffer], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = PDF_FILENAME;
+      link.rel = "noopener";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      setPdfStatus("done");
+      window.setTimeout(() => setPdfStatus("idle"), 3500);
+    } catch {
+      setPdfStatus("error");
+    }
+  };
+
+  const handleCopyPdfLink = async () => {
+    const absoluteUrl = `${window.location.origin}${PDF_URL}`;
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 3000);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
 
   const updatesHref = `https://wa.me/${whatsappWaNumber}?text=${encodeURIComponent(
     "Hi Don Aza-Khem, please keep me updated when the date and tickets for The Aura Trilogy Cape Town Listening Session are announced."
@@ -297,7 +343,39 @@ export default function ListeningSessionSection({
                 >
                   <BookOpen size={17} /> Explore The Trilogy
                 </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={pdfStatus === "loading"}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-[var(--ls-surface)] px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--ls-gold)] hover:text-[var(--ls-gold)] disabled:opacity-60"
+                >
+                  {pdfStatus === "loading" ? (
+                    <Loader2 size={17} className="animate-spin" />
+                  ) : pdfStatus === "done" ? (
+                    <Check size={17} className="text-[var(--ls-green)]" />
+                  ) : (
+                    <Download size={17} />
+                  )}
+                  {pdfStatus === "loading"
+                    ? "Preparing PDF…"
+                    : pdfStatus === "done"
+                    ? "PDF Downloaded"
+                    : "Download PDF Deck"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyPdfLink}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-transparent px-5 py-3 text-sm font-semibold text-[var(--ls-muted)] transition-colors hover:border-[var(--ls-muted)] hover:text-[var(--ls-ink)]"
+                >
+                  {copiedLink ? <Check size={16} className="text-[var(--ls-green)]" /> : <Copy size={16} />}
+                  {copiedLink ? "Link Copied" : "Copy PDF Link"}
+                </button>
               </div>
+              {pdfStatus === "error" && (
+                <p className="mt-3 text-xs text-rose-300">
+                  Couldn&apos;t start the download in this preview window. Use <strong>Copy PDF Link</strong> and open it directly in a browser tab.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -625,6 +703,33 @@ export default function ListeningSessionSection({
               YouTube @Donaza-khem
               <ArrowUpRight size={16} />
             </a>
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={pdfStatus === "loading"}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-[var(--ls-surface)] px-6 py-3.5 text-sm font-bold transition-colors hover:border-[var(--ls-gold)] hover:text-[var(--ls-gold)] disabled:opacity-60"
+            >
+              {pdfStatus === "loading" ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : pdfStatus === "done" ? (
+                <Check size={16} className="text-[var(--ls-green)]" />
+              ) : (
+                <Download size={16} />
+              )}
+              {pdfStatus === "loading"
+                ? "Preparing PDF…"
+                : pdfStatus === "done"
+                ? "PDF Downloaded"
+                : "Download PDF Deck"}
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyPdfLink}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--ls-line)] bg-transparent px-5 py-3.5 text-sm font-semibold text-[var(--ls-muted)] transition-colors hover:border-[var(--ls-muted)] hover:text-[var(--ls-ink)]"
+            >
+              {copiedLink ? <Check size={16} className="text-[var(--ls-green)]" /> : <Copy size={16} />}
+              {copiedLink ? "Link Copied" : "Copy PDF Link"}
+            </button>
           </div>
           <p className="font-ls-display mt-14 text-center text-xs tracking-[0.45em] text-[var(--ls-muted)]">
             FEEL THE AURA † THE AURA EFFECT † CARRY THE AURA

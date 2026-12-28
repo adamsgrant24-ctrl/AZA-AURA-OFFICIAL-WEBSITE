@@ -535,9 +535,19 @@ export default function App() {
       {/* HEADER */}
       <header data-safe-area-sticky-top style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-40 border-b border-[var(--line)] bg-[#080604]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
-          <button type="button" onClick={() => navigateTo("home")} className="flex cursor-pointer items-baseline gap-2 text-left">
-            <span className="display text-[clamp(1.4rem,3vw,2rem)] font-black tracking-[0.08em]">AZA <span className="gold-text">AURA</span></span>
-            <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
+          <button type="button" onClick={() => navigateTo("home")} className="flex cursor-pointer items-center gap-2.5 text-left">
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full sm:h-11 sm:w-11">
+              <img
+                src="/assets/aistudio/image_2fc177b8.png"
+                alt="AZA AURA logo"
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.9] object-cover object-center mix-blend-screen"
+              />
+            </span>
+            <span className="flex items-baseline gap-2">
+              <span className="display text-[clamp(1.4rem,3vw,2rem)] font-black tracking-[0.08em]">AZA <span className="gold-text">AURA</span></span>
+              <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
+            </span>
           </button>
 
           <nav ref={navRef} className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:justify-center sm:gap-2.5" aria-label="Main">
@@ -919,8 +929,17 @@ export default function App() {
       </main>
 
       {/* COMPACT FOOTER (NO BOOKS ON LANDING PAGE) */}
-      <footer className="border-t border-[var(--line)] px-4 py-5 text-center text-xs text-[var(--muted)]">
-        © {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.
+      <footer className="flex items-center justify-center gap-2 border-t border-[var(--line)] px-4 py-5 text-center text-xs text-[var(--muted)]">
+        <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full">
+          <img
+            src="/assets/aistudio/image_2fc177b8.png"
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-[1.9] object-cover object-center mix-blend-screen"
+          />
+        </span>
+        <span>© {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.</span>
       </footer>
 
       {/* CART DRAWER & CHECK OUT */}
