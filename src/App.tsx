@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, Calendar, Check, ChevronDown, Copy, Instagram, Landmark, Mail, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Truck, X, Youtube, Ruler, RotateCcw, Sparkles } from "lucide-react";
 import BooksSection from "./components/BooksSection";
+import ListeningSessionSection from "./components/ListeningSessionSection";
 import GarmentImage, { type GarmentMode, type Point2D } from "./components/GarmentImage";
 
 const goldFireHoodieUrl = "/src/assets/images/aura_cross_hoodie_v2_1798136155278.jpg";
@@ -627,6 +628,9 @@ export default function App() {
                   <button type="button" role="menuitem" onClick={() => navigateTo("event")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "event" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
                     <Calendar size={15} /> Upcoming Event
                   </button>
+                  <button type="button" role="menuitem" onClick={() => navigateTo("event", "sponsors")} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[var(--cream)] transition hover:bg-white/10">
+                    <Sparkles size={15} /> Sponsor Packages
+                  </button>
                   <button type="button" role="menuitem" onClick={() => navigateTo("about")} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${activePage === "about" ? "bg-[var(--gold)] text-black" : "text-[var(--cream)] hover:bg-white/10"}`}>
                     <Sparkles size={15} /> About
                   </button>
@@ -856,63 +860,20 @@ export default function App() {
           </div>
         )}
 
-        {/* UPCOMING EVENT PAGE */}
+        {/* UPCOMING EVENT & SPONSORSHIPS PAGE */}
         {activePage === "event" && (
-          <div className="bg-[#080604]">
+          <div className="bg-[#070510]">
             <BackHomeBar onBack={() => navigateTo("home")} />
-            <section id="event" className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-14 lg:px-8">
-              <div className="mx-auto w-full max-w-[460px]">
-                <img
-                  src={listeningEventUrl}
-                  alt="Don Aza-Khem — The Aura Trilogy: The Listening Session, Cape Town. Venue, date and tickets to be announced."
-                  referrerPolicy="no-referrer"
-                  className="block aspect-[4/5] w-full rounded-3xl border border-[var(--line)] object-cover shadow-2xl"
-                />
-              </div>
-              <div>
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-[#1d1813] px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
-                  <Calendar size={14} /> Upcoming Event · Cape Town
-                </p>
-                <h1 className="display text-[clamp(2.1rem,5vw,3.6rem)] font-black leading-[0.95]">
-                  THE AURA TRILOGY<br />
-                  <span className="gold-text">THE LISTENING SESSION</span>
-                </h1>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-                  A rap album listening session experience — not a book launch. Three books, three acts: Violet, Gold, and Green, bringing together DJs, performers, fashion, and media.
-                </p>
-                <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                    <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Location</dt>
-                    <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--cream)]">
-                      <MapPin size={16} className="shrink-0 text-[var(--gold)]" /> Cape Town
-                    </dd>
-                  </div>
-                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                    <dt className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Venue · Date · Tickets</dt>
-                    <dd className="mt-1 flex items-center gap-2 font-bold text-[var(--gold)]">
-                      <Calendar size={16} className="shrink-0" /> To Be Announced
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <a
-                    href={`https://wa.me/${WHATSAPP_WA_NUMBER}?text=${encodeURIComponent("Hi Don Aza-Khem, please keep me updated when the venue, date, and tickets for The Aura Trilogy Listening Session in Cape Town are announced.")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-6 py-3 font-bold text-black hover:bg-[var(--gold-2)]"
-                  >
-                    <MessageCircle size={18} /> Get Event Updates
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo("books")}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3 font-semibold hover:border-[var(--gold)]"
-                  >
-                    <BookOpen size={18} /> Explore The Trilogy
-                  </button>
-                </div>
-              </div>
-            </section>
+            <div className="mt-4">
+              <ListeningSessionSection
+                posterUrl={listeningEventUrl}
+                whatsappWaNumber={WHATSAPP_WA_NUMBER}
+                gumroadUrl={GUMROAD}
+                instagramUrl={INSTAGRAM}
+                youtubeUrl={YOUTUBE}
+                onExploreBooks={() => navigateTo("books")}
+              />
+            </div>
           </div>
         )}
 

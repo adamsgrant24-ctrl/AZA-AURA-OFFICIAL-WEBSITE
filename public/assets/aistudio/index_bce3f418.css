@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#070510;
+  --surface:#100b1f;
+  --surface2:#17102b;
+  --ink:#f4efff;
+  --muted:#b9aed6;
+  --line:rgba(196,181,253,.22);
+  --violet:#a855f7;
+  --gold:#f5b82e;
+  --green:#22c55e;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif}
+.font-display{font-family:'Cinzel',Georgia,serif}
+.stars{
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 14%, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 68%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 42%, rgba(255,255,255,.85) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 58%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 82%, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 8%, rgba(255,255,255,.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 24% 44%, rgba(255,255,255,.55) 50%, transparent 51%);
+}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.ring-spin{animation:spinSlow 60s linear infinite}
+@media (prefers-reduced-motion: reduce){.ring-spin{animation:none}}

@@ -28,3 +28,47 @@ a { color: inherit; }
 .card-hover:hover { transform: translateY(-4px); border-color: rgba(227,185,89,.55); background: #191410; }
 .size-btn[aria-pressed="true"], .color-btn[aria-pressed="true"] { border-color: var(--gold); color: #111; background: var(--gold); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Scoped styles for the Cape Town Listening Session & Sponsorship page */
+.listening-session-scope {
+  --ls-bg: #070510;
+  --ls-surface: #100b1f;
+  --ls-surface2: #17102b;
+  --ls-ink: #f4efff;
+  --ls-muted: #b9aed6;
+  --ls-line: rgba(196, 181, 253, 0.22);
+  --ls-violet: #a855f7;
+  --ls-gold: #f5b82e;
+  --ls-green: #22c55e;
+  background: var(--ls-bg);
+  color: var(--ls-ink);
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+.listening-session-scope .font-ls-display,
+.listening-session-scope h1.font-ls-display,
+.listening-session-scope h2.font-ls-display,
+.listening-session-scope h3.font-ls-display {
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.01em;
+}
+.ls-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 14%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 68%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 42%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 58%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 82%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 8%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 24% 44%, rgba(255, 255, 255, 0.55) 50%, transparent 51%);
+}
+@keyframes lsSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ls-ring-spin {
+  animation: lsSpinSlow 60s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-ring-spin { animation: none; }
+}
