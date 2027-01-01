@@ -536,18 +536,20 @@ export default function App() {
       <header data-safe-area-sticky-top style={{ top: "var(--safe-area-inset-top)" }} className="sticky z-40 border-b border-[var(--line)] bg-[#080604]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
           <button type="button" onClick={() => navigateTo("home")} className="flex cursor-pointer items-center gap-2.5 text-left">
-            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full sm:h-11 sm:w-11">
-              <img
-                src="/assets/aistudio/image_2fc177b8.png"
-                alt="AZA AURA logo"
-                referrerPolicy="no-referrer"
-                className="h-full w-full scale-[1.9] object-cover object-center mix-blend-screen"
-              />
+            <span className="inline-flex items-center text-[clamp(1.45rem,3vw,2.05rem)] font-semibold leading-none tracking-[0.04em]">
+              <span className="aura-wordmark">AZA</span>
+              <span className="relative mx-[0.03em] inline-flex h-[1.15em] w-[0.72em] shrink-0 items-center justify-center overflow-visible">
+                <img
+                  src="/assets/images/aza_aura_ankh_glow.png"
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="pointer-events-none absolute h-[1.55em] w-[1.55em] max-w-none select-none object-contain"
+                />
+              </span>
+              <span className="aura-wordmark">AURA</span>
             </span>
-            <span className="flex items-baseline gap-2">
-              <span className="display text-[clamp(1.4rem,3vw,2rem)] font-black tracking-[0.08em]">AZA <span className="gold-text">AURA</span></span>
-              <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
-            </span>
+            <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:block">Official Merch</span>
           </button>
 
           <nav ref={navRef} className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:justify-center sm:gap-2.5" aria-label="Main">
@@ -675,8 +677,23 @@ export default function App() {
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/10" />
             <div className="absolute inset-x-0 bottom-0">
               <div className="mx-auto max-w-[1280px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-                <h1 className="display max-w-4xl text-[clamp(2.6rem,7vw,5.5rem)] font-black leading-[0.92] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
-                  AZA AURA <span className="gold-text">— Feel The Aura</span>
+                <h1 className="max-w-5xl text-[clamp(2.5rem,6.8vw,5.2rem)] font-semibold leading-[0.98] drop-shadow-[0_2px_18px_rgba(0,0,0,0.75)]">
+                  <span className="inline-flex items-center tracking-[0.04em]">
+                    <span className="aura-wordmark">AZA</span>
+                    <span className="relative mx-[0.03em] inline-flex h-[1.12em] w-[0.72em] shrink-0 items-center justify-center overflow-visible">
+                      <img
+                        src="/assets/images/aza_aura_ankh_glow.png"
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="pointer-events-none absolute h-[1.52em] w-[1.52em] max-w-none select-none object-contain"
+                      />
+                    </span>
+                    <span className="aura-wordmark">AURA</span>
+                  </span>{" "}
+                  <span className="display block font-black tracking-tight sm:inline">
+                    <span className="gold-text">— Feel The Aura</span>
+                  </span>
                 </h1>
                 <p className="mt-3 text-base font-semibold tracking-wide text-white/90 sm:text-xl">Cape Town to the World</p>
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -929,17 +946,22 @@ export default function App() {
       </main>
 
       {/* COMPACT FOOTER (NO BOOKS ON LANDING PAGE) */}
-      <footer className="flex items-center justify-center gap-2 border-t border-[var(--line)] px-4 py-5 text-center text-xs text-[var(--muted)]">
-        <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full">
-          <img
-            src="/assets/aistudio/image_2fc177b8.png"
-            alt=""
-            aria-hidden="true"
-            referrerPolicy="no-referrer"
-            className="h-full w-full scale-[1.9] object-cover object-center mix-blend-screen"
-          />
+      <footer className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-[var(--line)] px-4 py-5 text-center text-xs text-[var(--muted)]">
+        <span>© {new Date().getFullYear()}</span>
+        <span className="inline-flex items-center font-semibold tracking-[0.06em]">
+          <span className="aura-wordmark">AZA</span>
+          <span className="relative mx-[0.04em] inline-flex h-[1.35em] w-[0.86em] shrink-0 items-center justify-center overflow-visible">
+            <img
+              src="/assets/images/aza_aura_ankh_glow.png"
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="pointer-events-none absolute h-[1.9em] w-[1.9em] max-w-none select-none object-contain"
+            />
+          </span>
+          <span className="aura-wordmark">AURA</span>
         </span>
-        <span>© {new Date().getFullYear()} AZA AURA — Official Merch · Don Aza-Khem · Feel the Aura.</span>
+        <span>— Official Merch · Don Aza-Khem · Feel the Aura.</span>
       </footer>
 
       {/* CART DRAWER & CHECK OUT */}
